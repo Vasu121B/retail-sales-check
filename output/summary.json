@@ -13,5 +13,8 @@
   "top_product": "REGENCY CAKESTAND 3 TIER",
   "top_product_revenue_gbp": 174156.54,
   "uk_share_percent": 84.6,
-  "countries": 38
+  "countries": 38,
+  "known_customer_revenue_gbp": 8887208.89,
+  "repeat_customers": 2845,
+  "repeat_revenue_share_of_known_percent": 93.1
 }
