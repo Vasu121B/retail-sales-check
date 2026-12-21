@@ -53,8 +53,9 @@ def clean(df):
     sales["InvoiceDate"] = pd.to_datetime(sales["InvoiceDate"])
     sales["month"] = sales["InvoiceDate"].dt.to_period("M").astype(str)
     counts["clean_rows"] = int(len(sales))
-    assert counts["raw_rows"] == (counts["duplicate_rows_removed"]
-                                  + counts["rows_not_sales"] + counts["clean_rows"])
+    if counts["raw_rows"] != (counts["duplicate_rows_removed"]
+                                  + counts["rows_not_sales"] + counts["clean_rows"]):
+        raise ValueError("row counts do not reconcile")
     cancelled = df[df["is_cancelled"]].copy()
     # Cancelled quantities are negative, so report the value as a
     # positive amount of money that did not stay as sales.
@@ -108,7 +109,8 @@ def main():
     top_countries = run_sql(db, BASE / "sql" / "03_top_countries.sql")
     repeat = run_sql(db, BASE / "sql" / "04_repeat_customers.sql")
     # Check: SQL monthly total must match the pandas clean total.
-    assert abs(monthly["revenue"].sum() - sales["revenue"].sum()) < 0.01
+    if abs(monthly["revenue"].sum() - sales["revenue"].sum()) >= 0.01:
+        raise ValueError("SQL monthly total does not match Python total")
     monthly.to_csv(OUT / "revenue_by_month.csv", index=False)
     top_products.to_csv(OUT / "top_products.csv", index=False)
     top_countries.to_csv(OUT / "top_countries.csv", index=False)
