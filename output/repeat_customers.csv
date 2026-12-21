@@ -1,0 +1,3 @@
+customer_type,customers,invoices,revenue
+Repeat (2+ invoices),2845,17039,8273219.33
+One invoice,1493,1493,613989.56
