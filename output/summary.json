@@ -1,0 +1,17 @@
+{
+  "raw_rows": 541909,
+  "missing_customer": 135080,
+  "missing_description": 1454,
+  "duplicate_rows_removed": 5268,
+  "cancelled_rows": 9251,
+  "rows_not_sales": 11763,
+  "clean_rows": 524878,
+  "cancelled_value": 893979.73,
+  "total_revenue_gbp": 10642110.8,
+  "best_month": "2011-11",
+  "best_month_revenue_gbp": 1503866.78,
+  "top_product": "REGENCY CAKESTAND 3 TIER",
+  "top_product_revenue_gbp": 174156.54,
+  "uk_share_percent": 84.6,
+  "countries": 38
+}
