@@ -79,7 +79,10 @@ def charts(monthly, top_products):
     fig, ax = plt.subplots(figsize=(9, 4))
     ax.bar(monthly["month"], monthly["revenue"] / 1000)
     ax.set_ylabel("Revenue (£000s)")
-    ax.set_title("Revenue by month")
+    ax.set_title("Revenue by month (Nov 2011 highest; Dec 2011 is a part month)")
+    best = monthly.loc[monthly["revenue"].idxmax()]
+    ax.annotate(f"{best['month']}", (best["month"], best["revenue"] / 1000),
+                textcoords="offset points", xytext=(0, 6), ha="center")
     plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
     fig.tight_layout()
     fig.savefig(OUT / "revenue_by_month.png", dpi=150)
@@ -103,9 +106,13 @@ def main():
     monthly = run_sql(db, BASE / "sql" / "01_revenue_by_month.sql")
     top_products = run_sql(db, BASE / "sql" / "02_top_products.sql")
     top_countries = run_sql(db, BASE / "sql" / "03_top_countries.sql")
+    repeat = run_sql(db, BASE / "sql" / "04_repeat_customers.sql")
+    # Check: SQL monthly total must match the pandas clean total.
+    assert abs(monthly["revenue"].sum() - sales["revenue"].sum()) < 0.01
     monthly.to_csv(OUT / "revenue_by_month.csv", index=False)
     top_products.to_csv(OUT / "top_products.csv", index=False)
     top_countries.to_csv(OUT / "top_countries.csv", index=False)
+    repeat.to_csv(OUT / "repeat_customers.csv", index=False)
     charts(monthly, top_products)
 
     best_month = monthly.loc[monthly["revenue"].idxmax()]
@@ -120,6 +127,11 @@ def main():
         "top_product_revenue_gbp": round(float(top_products.iloc[0]["revenue"]), 2),
         "uk_share_percent": round(uk_share, 1),
         "countries": int(sales["Country"].nunique()),
+        "known_customer_revenue_gbp": round(float(repeat["revenue"].sum()), 2),
+        "repeat_customers": int(repeat.loc[repeat["customer_type"].str.startswith("Repeat"), "customers"].sum()),
+        "repeat_revenue_share_of_known_percent": round(float(
+            repeat.loc[repeat["customer_type"].str.startswith("Repeat"), "revenue"].sum()
+            / repeat["revenue"].sum() * 100), 1),
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
