@@ -31,3 +31,14 @@ def test_cancelled_value_is_positive_amount():
 def test_missing_column_is_named():
     with pytest.raises(ValueError, match="Country"):
         clean(pd.DataFrame([row()]).drop(columns=["Country"]))
+
+def test_repeat_customer_query(tmp_path):
+    import sqlite3
+    from analyze import save_sqlite, run_sql, BASE
+    sales, _ = clean(pd.DataFrame([
+        row(InvoiceNo="1", CustomerID=1), row(InvoiceNo="2", CustomerID=1),
+        row(InvoiceNo="3", CustomerID=2), row(InvoiceNo="4", CustomerID=None)]))
+    db = tmp_path / "r.db"; save_sqlite(sales, db)
+    out = run_sql(db, BASE / "sql" / "04_repeat_customers.sql")
+    repeat = out[out.customer_type.str.startswith("Repeat")].iloc[0]
+    assert repeat.customers == 1 and repeat.invoices == 2
